@@ -1,5 +1,8 @@
 
-package movematch_nadine2057;
+package movematch_nadine2057.view;
+
+import movematch_nadine2057.controller.MoveMatchController;
+import movematch_nadine2057.model.Transportasi;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -15,16 +18,70 @@ import javafx.stage.Stage;
 import java.text.NumberFormat;
 import java.util.Locale;
 
+/**
+ * Kelas utama yang mengatur tampilan antarmuka grafis
+ * aplikasi MoveMatch menggunakan JavaFX.
+ *
+ * Kelas ini menyediakan formulir untuk memasukkan lokasi asal,
+ * lokasi tujuan, jarak perjalanan, dan prioritas pengguna.
+ * Selanjutnya, aplikasi menampilkan perbandingan transportasi
+ * serta rekomendasi berdasarkan hasil pemrosesan controller.
+ *
+ * @author MoveMatch Team
+ */
 public class MoveMatchGUI extends Application {
 
+    /**
+     * Field untuk memasukkan lokasi asal perjalanan.
+     */
     private TextField asalField;
+
+    /**
+     * Field untuk memasukkan lokasi tujuan perjalanan.
+     */
     private TextField tujuanField;
+
+    /**
+     * Field untuk memasukkan jarak perjalanan dalam kilometer.
+     */
     private TextField jarakField;
+
+    /**
+     * Komponen pilihan untuk menentukan prioritas rekomendasi.
+     */
     private ComboBox<String> prioritasBox;
+
+    /**
+     * Wadah untuk menampilkan hasil perbandingan transportasi.
+     */
     private VBox hasilBox;
 
+    /**
+     * Warna utama yang digunakan pada antarmuka aplikasi.
+     */
     private final String merah = "#B7131A";
 
+    /**
+     * Objek controller yang menangani proses perbandingan
+     * dan pemilihan rekomendasi transportasi.
+     */
+    private final MoveMatchController controller =
+            new MoveMatchController();
+
+    /**
+     * Membuat objek antarmuka grafis aplikasi MoveMatch.
+     */
+    public MoveMatchGUI() {
+    }
+
+    /**
+     * Menginisialisasi dan menampilkan antarmuka utama aplikasi.
+     *
+     * Method ini membuat komponen tampilan, formulir perjalanan,
+     * tombol pencarian rekomendasi, serta area hasil rekomendasi.
+     *
+     * @param stage jendela utama aplikasi JavaFX
+     */
     @Override
     public void start(Stage stage) {
 
@@ -35,7 +92,9 @@ public class MoveMatchGUI extends Application {
         Label deskripsi = new Label(
                 "Sistem Rekomendasi Pilihan Transportasi"
         );
-        deskripsi.setStyle("-fx-font-size: 14px; -fx-text-fill: #666666;");
+        deskripsi.setStyle(
+                "-fx-font-size: 14px; -fx-text-fill: #666666;"
+        );
 
         VBox header = new VBox(5, judul, deskripsi);
         header.setAlignment(Pos.CENTER_LEFT);
@@ -141,12 +200,29 @@ public class MoveMatchGUI extends Application {
         stage.show();
     }
 
+    /**
+     * Membuat label dengan format huruf yang digunakan
+     * pada formulir aplikasi.
+     *
+     * @param teks teks yang akan ditampilkan pada label
+     * @return objek Label yang telah diformat
+     */
     private Label buatLabel(String teks) {
         Label label = new Label(teks);
         label.setFont(Font.font("Arial", FontWeight.BOLD, 13));
         return label;
     }
 
+    /**
+     * Memproses data perjalanan yang dimasukkan pengguna.
+     *
+     * Method ini mengambil input lokasi, jarak, dan prioritas,
+     * melakukan validasi data, kemudian meminta controller
+     * membuat perbandingan dan menentukan rekomendasi transportasi.
+     *
+     * Jika data tidak valid atau proses rekomendasi gagal,
+     * aplikasi akan menampilkan pesan peringatan atau kesalahan.
+     */
     private void prosesRekomendasi() {
 
         String asal = asalField.getText().trim();
@@ -194,47 +270,51 @@ public class MoveMatchGUI extends Application {
             return;
         }
 
-        Transportasi[] daftarTransportasi = {
-            new OjekOnline(jarak),
-            new AngkutanUmum(jarak),
-            new KendaraanPribadi(jarak)
-        };
+        try {
+            // Meminta Controller membuat daftar transportasi.
+            Transportasi[] daftarTransportasi =
+                    controller.buatPerbandingan(jarak);
 
-        Transportasi rekomendasi = daftarTransportasi[0];
+            // Meminta Controller menentukan rekomendasi.
+            Transportasi rekomendasi =
+                    controller.pilihRekomendasi(
+                            daftarTransportasi,
+                            prioritas
+                    );
 
-        if (prioritas.equals("Biaya Termurah")) {
+            // Menampilkan hasil yang dikembalikan Controller.
+            tampilkanPerbandingan(
+                    asal,
+                    tujuan,
+                    jarak,
+                    prioritas,
+                    daftarTransportasi,
+                    rekomendasi
+            );
 
-            for (int i = 1; i < daftarTransportasi.length; i++) {
-
-                if (daftarTransportasi[i].getBiaya()
-                        < rekomendasi.getBiaya()) {
-
-                    rekomendasi = daftarTransportasi[i];
-                }
-            }
-
-        } else {
-
-            for (int i = 1; i < daftarTransportasi.length; i++) {
-
-                if (daftarTransportasi[i].getWaktu()
-                        < rekomendasi.getWaktu()) {
-
-                    rekomendasi = daftarTransportasi[i];
-                }
-            }
+        } catch (IllegalArgumentException e) {
+            tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Gagal Memproses Rekomendasi",
+                    e.getMessage()
+            );
         }
-
-        tampilkanPerbandingan(
-                asal,
-                tujuan,
-                jarak,
-                prioritas,
-                daftarTransportasi,
-                rekomendasi
-        );
     }
 
+    /**
+     * Menampilkan hasil perbandingan seluruh transportasi
+     * beserta penanda transportasi yang direkomendasikan.
+     *
+     * Informasi yang ditampilkan meliputi rute perjalanan,
+     * jarak, prioritas, biaya, dan estimasi waktu setiap transportasi.
+     *
+     * @param asal lokasi keberangkatan pengguna
+     * @param tujuan lokasi tujuan pengguna
+     * @param jarak jarak perjalanan dalam kilometer
+     * @param prioritas kriteria rekomendasi yang dipilih
+     * @param daftar array berisi transportasi yang dibandingkan
+     * @param rekomendasi transportasi yang terpilih sebagai rekomendasi
+     */
     private void tampilkanPerbandingan(
             String asal,
             String tujuan,
@@ -283,6 +363,7 @@ public class MoveMatchGUI extends Application {
                 Label rekomendasiLabel = new Label(
                         "REKOMENDASI TERBAIK"
                 );
+
                 rekomendasiLabel.setTextFill(Color.WHITE);
                 rekomendasiLabel.setStyle(
                         "-fx-background-color: " + merah + ";" +
@@ -321,6 +402,12 @@ public class MoveMatchGUI extends Application {
         hasilBox.getChildren().add(catatan);
     }
 
+    /**
+     * Mengubah nominal angka menjadi format mata uang Rupiah.
+     *
+     * @param nominal nilai biaya yang akan diformat
+     * @return nominal dalam format mata uang Rupiah
+     */
     private String formatRupiah(double nominal) {
         NumberFormat format = NumberFormat.getCurrencyInstance(
                 new Locale("id", "ID")
@@ -332,6 +419,14 @@ public class MoveMatchGUI extends Application {
         return format.format(nominal);
     }
 
+    /**
+     * Menampilkan kotak dialog untuk memberikan informasi,
+     * peringatan, atau pesan kesalahan kepada pengguna.
+     *
+     * @param tipe jenis dialog yang akan ditampilkan
+     * @param judul judul kotak dialog
+     * @param pesan isi pesan yang ditampilkan
+     */
     private void tampilkanAlert(
             Alert.AlertType tipe,
             String judul,
@@ -344,6 +439,11 @@ public class MoveMatchGUI extends Application {
         alert.showAndWait();
     }
 
+    /**
+     * Method utama untuk menjalankan aplikasi MoveMatch.
+     *
+     * @param args argumen command line yang diterima aplikasi
+     */
     public static void main(String[] args) {
         launch(args);
     }

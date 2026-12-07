@@ -1,10 +1,40 @@
 
 package movematch_nadine2057;
 
+import movematch_nadine2057.model.HasilPerjalanan;
+import movematch_nadine2057.model.AngkutanUmum;
+import movematch_nadine2057.model.KendaraanPribadi;
+import movematch_nadine2057.model.OjekOnline;
+import movematch_nadine2057.model.Transportasi;
 import java.util.Scanner;
 
+/**
+ * Kelas utama aplikasi MoveMatch berbasis konsol.
+ *
+ * Kelas ini menangani proses input data perjalanan,
+ * validasi masukan pengguna, perbandingan transportasi,
+ * serta penampilan hasil rekomendasi berdasarkan prioritas
+ * biaya termurah atau waktu tercepat.
+ *
+ * @author MoveMatch Team
+ */
 public class MoveMatchApp {
 
+    /**
+     * Membuat objek utama aplikasi MoveMatch.
+     */
+    public MoveMatchApp() {
+    }
+
+    /**
+     * Membaca input teks dari pengguna dan memastikan
+     * bahwa teks yang dimasukkan tidak kosong.
+     *
+     * @param input objek Scanner untuk membaca input pengguna
+     * @param pesan pesan yang ditampilkan sebelum input
+     * @return teks yang telah dimasukkan dan dibersihkan
+     * dari spasi di awal maupun akhir
+     */
     public static String bacaTeks(Scanner input, String pesan) {
         String teks;
 
@@ -21,6 +51,16 @@ public class MoveMatchApp {
         return teks;
     }
 
+    /**
+     * Membaca input angka bertipe integer dan memastikan
+     * nilainya berada dalam rentang minimum hingga maksimum.
+     *
+     * @param input objek Scanner untuk membaca input pengguna
+     * @param pesan pesan yang ditampilkan sebelum input
+     * @param minimum batas nilai terkecil yang diperbolehkan
+     * @param maksimum batas nilai terbesar yang diperbolehkan
+     * @return angka integer yang valid sesuai rentang
+     */
     public static int bacaAngka(Scanner input, String pesan,
                                 int minimum, int maksimum) {
         while (true) {
@@ -43,6 +83,16 @@ public class MoveMatchApp {
         }
     }
 
+    /**
+     * Membaca input jarak perjalanan dan memastikan
+     * nilai yang dimasukkan berupa angka lebih dari nol.
+     *
+     * Input dapat menggunakan tanda titik maupun koma
+     * sebagai pemisah desimal.
+     *
+     * @param input objek Scanner untuk membaca input pengguna
+     * @return jarak perjalanan dalam kilometer
+     */
     public static double bacaJarak(Scanner input) {
         while (true) {
             System.out.print("Masukkan estimasi jarak (km): ");
@@ -65,6 +115,15 @@ public class MoveMatchApp {
         }
     }
 
+    /**
+     * Method utama untuk menjalankan aplikasi MoveMatch.
+     *
+     * Method ini menampilkan menu utama, menerima input perjalanan,
+     * membuat objek transportasi, menentukan rekomendasi berdasarkan
+     * prioritas pengguna, dan menampilkan hasil perbandingan.
+     *
+     * @param args argumen command line yang diterima aplikasi
+     */
     public static void main(String[] args) {
 
         Scanner input = new Scanner(System.in);
